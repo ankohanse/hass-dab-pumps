@@ -30,6 +30,7 @@ Request:
 GET http://192.168.88.205/api/v1/getmainserial
 
 Response:
+200 OK
     Transfer-Encoding: chunked
     Expires: 0
     Server: DabMGRWeb/0+unknown
@@ -53,6 +54,7 @@ Request:
 <Any of the requests below that need a physical button press..
 
 Response:
+404 Not Found
     Date: Tue, 17 Nov 2026 23:46:36 GMT
     Content-Length: 167
     Content-Type: text/html; charset=utf-8
@@ -93,6 +95,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/settings
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -127,6 +130,7 @@ or
 GET http://192.168.88.205/api/v1/getDUMInfo/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL9
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -158,6 +162,7 @@ Request:
 GET http://192.168.88.205/api/v1/getDUMInfo/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL901
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -184,6 +189,7 @@ Request:
 GET http://192.168.88.205/api/v1/getDUMInfo/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL902
 
 Response:
+200 OK
 {
     "res": "FAILURE",
     "value": "API /api/v1/getDUMInfo/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL902 (method GET) raised the following exception: u'093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL902'"
@@ -198,6 +204,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/getparams
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -224,6 +231,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/getparams/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL9
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -328,6 +336,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/getparams/093RN-PRETN-N2PVJ-THVO1-EODLW-RZ2UL-PMIL901
 
 Response:
+200 OK
 {
     "res": "OK",
     "value": {
@@ -514,6 +523,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/paramsDefinition?doc=DConnectBox2_V1.0.0&version=0
 
 Response:
+200 OK
 {
     "res": "UPD",
     "value": {
@@ -1833,6 +1843,7 @@ Request:
 GET http://192.168.88.205/api/v1/configure/paramsDefinition?doc=e.sybox_40_80_V1.1.0&version=0
 
 Response:
+200 OK
 {
     "res": "UPD",
     "value": {
@@ -5610,6 +5621,7 @@ Request:
 GET http://192.168.88.205/api/v1/services
 
 Response:
+200 OK
 {}
 
 Note: associated Bluetooth call seems to return all available Wifi networks.
@@ -5620,11 +5632,19 @@ Note: associated Bluetooth call seems to return all available Wifi networks.
 *** Wifi (Q&A)
 ***
 
+Q: Does the H2D app still receive updated data while a local connection is active?
+
+A: Yes
+
+--------------------
+
 Q: how to get all serial numbers in a multi-device environment, i.e. when 
 there is a DConnect Box2 and one or more pumps:
 
 A:
 - keep enumerating /getDUMInfo/serialXX until Failures
 - request api/v1/configure/getparams to get params for all serials
+
+--------------------
 
 
