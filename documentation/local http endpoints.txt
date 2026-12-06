@@ -13,6 +13,7 @@ The Wifi/Http calls found below are based on these
 {"p":"/api/v1/configure/paramsDefinitionCompressed?doc=<esy_style>&version=0","m":"GET"}
 
 {"p":"/api/v1/services","m":"GET"}	scan for nearby Wifi Access points
+{"p":"/api/v1/configure/wifi_connection","m":"POST"}    setup custom wifi config
 
 Note: advantage of Bluetooth is is allows for automatic discovery
 Note: disadvantage is limited range; Wifi/Http works within entire home network.
@@ -89,6 +90,40 @@ None of the following actions puts the device in the correct mode:
 - 'Reset uC' / 'Reboot' / 'Restart Bridge'
 - 'Identify'
 - Hard reboot (power off/on)
+
+
+Request:
+POST http://192.168.88.205/api/v1/configure/wifi_connection
+data: {
+  "ssid": str,                        Wifi SSID of local network
+  "password": str,                    Wifi password
+  "method": str ("dhcp" / "manual")
+  "ipaddress": str, if !dhcp          local fixed ip address for pump
+  "netmask": str, if !dhcp            usually 255.255.255.0
+  "gateway": str, if !dhcp            local ip address of modem/router usually 192.168.1.1
+  "nameservers": jsonarray, if !dhcp  local ip address of Home Assistant
+}
+
+Response: 
+200 OK
+{
+    "res":"OK",
+    "value":{
+        "uuid":"123456"
+    }
+}
+
+Request:
+GET http://192.168.88.205/api/v1/configure/wifi_connection/<uuid>
+
+Response
+200 OK
+{
+    "checking":false,
+    "internetconnection":true,
+    "uuid":"123456",
+    "success":true
+}
 
 
 Request:
