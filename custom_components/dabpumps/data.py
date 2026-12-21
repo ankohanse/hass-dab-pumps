@@ -46,14 +46,6 @@ class ParamStateClass(StrEnum):
 class ParamFlags(StrEnum):
     HIDDEN_AS_DISABLED = 'h=d'  # Interpret a 'h' (hidden) status-code as 'd' (disabled)
 
-# Helper list containing all possible user roles
-USER_ROLES_ALL = [r for r in DabPumpsUserRole]
-
-# Extra (virtual) parameters
-DEVICE_CONFIG_EXTRA_PARAMS = {
-    "State":  DabPumpsParams(name='Connection status',  type='label', unit='', weight=1, values=None, min=None, max=None, family='extra', group='Device', view=USER_ROLES_ALL, change=[]),
-}
-
 @dataclass
 class PI:
     grp: str                    # Parameter Group

@@ -46,9 +46,6 @@ from .api import (
     DabPumpsApiWrap,
     DabPumpsFetchOrder,
 )
-from .data import (
-    DEVICE_CONFIG_EXTRA_PARAMS,
-)
 
 # Define logger
 _LOGGER = logging.getLogger(__name__)
@@ -192,8 +189,6 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
         self._device_map: dict[str, DabPumpsDevice] = {}
         self._device_config_map: dict[str, DabPumpsDeviceConfig] = {}
         self._device_state_map: dict[str, DabPumpsDeviceState] = {}
-
-        self._device_config_extra_params: dict[str, DabPumpsParams] = None
         
 
     @staticmethod
@@ -521,21 +516,6 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
                 # When expired, set all statuses to have code and value of None
                 device_state.status = { k:DabPumpsStatus(code=None,value=None) for k in device_state.status.keys() }
 
-        # Prepare extra meta params if not available yet
-        if self._device_config_extra_params is None:
-            self._device_config_extra_params = copy.deepcopy(DEVICE_CONFIG_EXTRA_PARAMS)
-            for param in self._device_config_extra_params.values():
-                param.name = self.translate_string(param.name)
-                param.values = { k:self.translate_string(v) for k,v in param.values.items() } if param.values is not None else None
-
-        # Add extra meta params to each device config.
-        for device_config in self._device_config_map.values():
-            device_config.meta_params = device_config.meta_params | self._device_config_extra_params
-
-        # Add extra status values to each device state. These do not expire
-        for device_state in self._device_state_map.values():
-            device_state.status["State"]  = DabPumpsStatus(code=device_state.state, value=self.translate_string(device_state.state) )
-
         return (self._device_map, self._device_config_map, self._device_state_map)
     
 
@@ -597,7 +577,6 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
                 "install_config_ids": self._install_config_ids,
                 "device_map": self._device_map,
                 "device_config_map": self._device_config_map,
-                "device_config_extra_params": self._device_config_extra_params,
                 "device_state_map": self._device_state_map,
             },
             "diagnostics": {
