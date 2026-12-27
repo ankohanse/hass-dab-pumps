@@ -95,6 +95,8 @@ SWITCH_VALUES_ALL = ['Enable', 'Disable']
 
 BUTTON_CODES_ALL = ['0', '1']
 
+TIME_KEY_PARTS_ALL = ['StartTime', 'TimeStart', 'EndTime', 'TimeEnd']
+
 API_RETRY_ATTEMPTS = 2
 API_RETRY_DELAY = 30    # seconds
 

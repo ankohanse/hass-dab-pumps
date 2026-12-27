@@ -12,6 +12,7 @@ from pydabpumps import DabPumpsParams, DabPumpsStatus, DabPumpsStatusCode
 from .const import BINARY_SENSOR_CODES_ALL, BINARY_SENSOR_VALUES_ALL
 from .const import SWITCH_CODES_ALL, SWITCH_VALUES_ALL
 from .const import BUTTON_CODES_ALL
+from .const import TIME_KEY_PARTS_ALL
 from .coordinator import DabPumpsCoordinatorFactory
 from .data import ParamFlags, ParamInfo
 
@@ -37,6 +38,8 @@ class DabPumpsEntityHelper:
 
         self.SWITCH_VALUES = [ self._coordinator.translate_string(v) for v in SWITCH_VALUES_ALL ]
         self.BINARY_SENSOR_VALUES = [ self._coordinator.translate_string(v) for v in BINARY_SENSOR_VALUES_ALL ]
+
+        self.TIME_KEY_PARTS = TIME_KEY_PARTS_ALL
         
     
     async def async_setup_entry(self, target_platform, target_class, async_add_entities: AddEntitiesCallback):
@@ -136,10 +139,12 @@ class DabPumpsEntityHelper:
                 
             # Is it a numeric type?
             elif params.type == 'measure':
-                if params.unit == 's':
-                    return Platform.TIME
-                else:
-                    return Platform.NUMBER
+                # Some specific entities become a Time (i.e. SleepModeStartTime, HolidayModeLocalTimeStart, HolidayModeLocalTimeEnd)
+                if params.family == 'time':
+                    if any(k in key for k in self.TIME_KEY_PARTS):
+                        return Platform.TIME
+
+                return Platform.NUMBER
 
             elif params.type == 'settings':
                 if params.family == 'time' and params.unit == '':
