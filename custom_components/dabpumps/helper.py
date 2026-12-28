@@ -54,7 +54,7 @@ class DabPumpsEntityHelper:
             _LOGGER.warning(f"Failed to fetch sensor data - authentication failed or no data.")
             return
         
-        _LOGGER.debug(f"Create {target_platform} entities for installation '{self._coordinator.install_name}'")
+        _LOGGER.debug(f"Create {target_class.__name__} entities for installation '{self._coordinator.install_name}'")
 
         # Iterate all statuses to create sensor entities
         entities = []
@@ -73,9 +73,10 @@ class DabPumpsEntityHelper:
             for key, params in config.meta_params.items():
                 status = state.status.get(key)
 
-                platform = self._get_entity_platform(key, params, status)
-                if platform != target_platform:
-                    # This status will be handled via another platform or is completely suppressed
+                platform_class_name = self._get_entity_platform(key, params, status)
+
+                if platform_class_name != target_class.__name__:
+                    # This status will be handled via another platform class or is completely suppressed
                     continue
                 
                 # Create a Sensor, Binary_Sensor, Number, Select, Switch or other entity for this status
@@ -87,7 +88,7 @@ class DabPumpsEntityHelper:
                     valid_unique_ids.append(entity.unique_id)
 
                 except Exception as  ex:
-                    _LOGGER.warning(f"Could not instantiate {platform} entity class for {key}. Details: {ex}")
+                    _LOGGER.warning(f"Could not instantiate {target_class.__name__} entity class for {key}. Details: {ex}")
 
         # Remember valid unique_ids per platform so we can do an entity cleanup later
         self._coordinator.set_valid_unique_ids(target_platform, valid_unique_ids)
@@ -98,9 +99,10 @@ class DabPumpsEntityHelper:
             async_add_entities(entities)
 
         
-    def _get_entity_platform(self, key: str, params: DabPumpsParams, status: DabPumpsStatus):
+    def _get_entity_platform(self, key: str, params: DabPumpsParams, status: DabPumpsStatus) -> str:
         """
-        Determine what platform an entry should be added into
+        Determine what platform an entry should be added into.
+        Returns the class name that handles that platform
         """
         
         # Find the datapoint containing info about how to handle this param
@@ -121,7 +123,7 @@ class DabPumpsEntityHelper:
                 # These usually do not have a current status code, so don't check for it
                 if len(params.values or []) == 1:
                     if all(c in self.BUTTON_CODES for c,v in params.values.items()):
-                        return Platform.BUTTON
+                        return "DabPumpsButton"
 
             # All options below must have an actual status code, otherwise we suppress it
             if status is None or status.code in [DabPumpsStatusCode.HIDDEN]:
@@ -132,23 +134,25 @@ class DabPumpsEntityHelper:
                 # With exactly 2 possible values that are of ON/OFF type it becomes a switch
                 if len(params.values or []) == 2:
                     if all(c in self.SWITCH_CODES and v in self.SWITCH_VALUES for c,v in params.values.items()):
-                        return Platform.SWITCH
+                        return "DabPumpsSwitch"
 
                 # With more values or not of ON/OFF type it becomes a Select
-                return Platform.SELECT
+                return "DabPumpsSelect"
                 
             # Is it a numeric type?
             elif params.type == 'measure':
                 # Some specific entities become a Time (i.e. SleepModeStartTime, HolidayModeLocalTimeStart, HolidayModeLocalTimeEnd)
                 if params.family == 'time':
-                    if any(k in key for k in self.TIME_KEY_PARTS):
-                        return Platform.TIME
+                    if any(part in key for part in self.TIME_KEY_PARTS):
+                        return "DabPumpsTime"
+                    else:
+                        return "DabPumpsDuration"
 
-                return Platform.NUMBER
+                return "DabPumpsNumber"
 
             elif params.type == 'settings':
                 if params.family == 'time' and params.unit == '':
-                    return Platform.DATETIME
+                    return "DabPumpsDateTime"
                 
             else:
                 # Fallthrough to sensor or binary sensor below
@@ -176,10 +180,10 @@ class DabPumpsEntityHelper:
                 # Is it a binary sensor?
                 if len(params.values or []) == 2:
                     if all(c in self.BINARY_SENSOR_CODES and v in self.BINARY_SENSOR_VALUES for c,v in params.values.items()):
-                        return Platform.BINARY_SENSOR
+                        return "DabPumpsBinarySensor"
     
             # Everything else will become a regular sensor
-            return Platform.SENSOR
+            return "DabPumpsSensor"
         
         # Suppress all params for which we do not have view rights
         return None
