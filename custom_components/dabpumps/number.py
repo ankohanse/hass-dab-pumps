@@ -78,9 +78,9 @@ class DabPumpsNumber(CoordinatorEntity, NumberEntity, DabPumpsEntity):
         self._attr_device_class = self.get_number_device_class()
         self._attr_entity_category = self.get_entity_category()
         self._attr_native_unit_of_measurement = attr_unit
-        self._attr_native_min_value = attr_min / adjust
-        self._attr_native_max_value = attr_max / adjust
-        self._attr_native_step = attr_step / adjust
+        self._attr_native_min_value = attr_min / adjust if attr_min is not None else None
+        self._attr_native_max_value = attr_max / adjust if attr_max is not None else None
+        self._attr_native_step = attr_step / adjust if attr_step is not None else None
         self._adjust = adjust
 
         # Create all value related attributes
