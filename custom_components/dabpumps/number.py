@@ -142,9 +142,12 @@ class DabPumpsDuration(DabPumpsNumber):
 
         # Override some attributes
         self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
-        self._attr_native_min_value = self._attr_native_min_value / 60 if self._attr_native_min_value is not None else None
-        self._attr_native_max_value = self._attr_native_min_value / 60 if self._attr_native_max_value is not None else None
-        self._attr_native_step = self._attr_native_step / 60 if self._attr_native_step is not None else None
+
+        self._attr_native_min_value = int(self._params.min / 60) if self._params.min is not None else None
+        self._attr_native_max_value = int(self._params.max / 60) if self._params.max is not None else None
+
+        step = self.get_number_step()
+        self._attr_native_step = int(step / 60) if step is not None else None
     
     
     def _update_attributes(self, status: DabPumpsStatus, force: bool = False) -> bool:
