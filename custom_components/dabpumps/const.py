@@ -14,12 +14,10 @@ ISSUE_URL = "https://github.com/ankohanse/hass-dab-pumps/issues"
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
-    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.DATETIME,
     Platform.NUMBER,
     Platform.SELECT,
-    Platform.SWITCH,
     Platform.TIME,
 ]
 
@@ -83,19 +81,9 @@ LANGUAGE_MAP = {
 LANGUAGE_TEXT_AUTO ="Auto (use system setting: {0})"
 LANGUAGE_TEXT_FALLBACK ="Auto (use default: {0})"
 
-BINARY_SENSOR_CODES_ON = ['1']
-BINARY_SENSOR_CODES_OFF = ['0']
-BINARY_SENSOR_CODES_ALL = BINARY_SENSOR_CODES_ON + BINARY_SENSOR_CODES_OFF
-BINARY_SENSOR_VALUES_ALL = ['active', 'Active', 'disactive', 'Inactive']
-
-SWITCH_CODES_ON = ['1']
-SWITCH_CODES_OFF = ['0']
-SWITCH_CODES_ALL = SWITCH_CODES_ON + SWITCH_CODES_OFF
-SWITCH_VALUES_ALL = ['Enable', 'Disable']
-
-BUTTON_CODES_ALL = ['0', '1']
-
-TIME_KEY_PARTS_ALL = ['StartTime', 'TimeStart', 'EndTime', 'TimeEnd']
+BUTTON_CODES = ['0', '1']
+TIME_KEY_PARTS = ['StartTime', 'TimeStart', 'EndTime', 'TimeEnd']
+DURATION_KEY_PARTS = ['Duration']
 
 API_RETRY_ATTEMPTS = 2
 API_RETRY_DELAY = 30    # seconds

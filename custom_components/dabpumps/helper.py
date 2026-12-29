@@ -9,10 +9,7 @@ from homeassistant.helpers import entity_registry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from pydabpumps import DabPumpsParams, DabPumpsStatus, DabPumpsStatusCode
-from .const import BINARY_SENSOR_CODES_ALL, BINARY_SENSOR_VALUES_ALL
-from .const import SWITCH_CODES_ALL, SWITCH_VALUES_ALL
-from .const import BUTTON_CODES_ALL
-from .const import TIME_KEY_PARTS_ALL
+from .const import BUTTON_CODES, TIME_KEY_PARTS, DURATION_KEY_PARTS
 from .coordinator import DabPumpsCoordinatorFactory
 from .data import ParamFlags, ParamInfo
 
@@ -31,16 +28,6 @@ class DabPumpsEntityHelper:
         self._coordinator = DabPumpsCoordinatorFactory.create(hass, config_entry)
         self._entity_registry = entity_registry.async_get(hass)
 
-        # Prepare translations of known lists
-        self.BUTTON_CODES = BUTTON_CODES_ALL
-        self.SWITCH_CODES = SWITCH_CODES_ALL
-        self.BINARY_SENSOR_CODES = BINARY_SENSOR_CODES_ALL
-
-        self.SWITCH_VALUES = [ self._coordinator.translate_string(v) for v in SWITCH_VALUES_ALL ]
-        self.BINARY_SENSOR_VALUES = [ self._coordinator.translate_string(v) for v in BINARY_SENSOR_VALUES_ALL ]
-
-        self.TIME_KEY_PARTS = TIME_KEY_PARTS_ALL
-        
     
     async def async_setup_entry(self, target_platform, target_class, async_add_entities: AddEntitiesCallback):
         """
@@ -111,7 +98,7 @@ class DabPumpsEntityHelper:
         if ParamFlags.HIDDEN_AS_DISABLED in info.flg and status.code in [DabPumpsStatusCode.HIDDEN]:
             status.code = DabPumpsStatusCode.DISABLED
 
-        # Could it be a button/switch/select/number config or control entity? 
+        # Could it be a button/select/number config or control entity? 
         # Needs to have all of:
         # - allowed as visible and modifyable entity in the Datapoints
         # - change rights for the user role
@@ -122,7 +109,7 @@ class DabPumpsEntityHelper:
                 # With exactly 1 possible value that are of 'press' type it becomes a button
                 # These usually do not have a current status code, so don't check for it
                 if len(params.values or []) == 1:
-                    if all(c in self.BUTTON_CODES for c,v in params.values.items()):
+                    if all(c in BUTTON_CODES for c,v in params.values.items()):
                         return "DabPumpsButton"
 
             # All options below must have an actual status code, otherwise we suppress it
@@ -131,22 +118,20 @@ class DabPumpsEntityHelper:
                 
             # Is it a a switch/select ?
             if params.type == 'enum':
-                # With exactly 2 possible values that are of ON/OFF type it becomes a switch
-                if len(params.values or []) == 2:
-                    if all(c in self.SWITCH_CODES and v in self.SWITCH_VALUES for c,v in params.values.items()):
-                        return "DabPumpsSwitch"
-
-                # With more values or not of ON/OFF type it becomes a Select
                 return "DabPumpsSelect"
                 
             # Is it a numeric type?
             elif params.type == 'measure':
                 # Some specific entities become a Time (i.e. SleepModeStartTime, HolidayModeLocalTimeStart, HolidayModeLocalTimeEnd)
                 if params.family == 'time':
-                    if any(part in key for part in self.TIME_KEY_PARTS):
+                    if any(part in key for part in TIME_KEY_PARTS):
                         return "DabPumpsTime"
-                    else:
+                    
+                    elif any(part in key for part in DURATION_KEY_PARTS):
                         return "DabPumpsDuration"
+
+                    else:
+                        pass # Continue below as Number
 
                 return "DabPumpsNumber"
 
@@ -158,7 +143,7 @@ class DabPumpsEntityHelper:
                 # Fallthrough to sensor or binary sensor below
                 pass
         
-        # Could it be a sensor or binary sensor entity? 
+        # Could it be a sensor? 
         # Needs to have all of:
         # - not fit or fall through the tests for a button/switch/select/number config or control entity
         # - allowed as visible entity in the Datapoints
@@ -176,12 +161,7 @@ class DabPumpsEntityHelper:
                 if len(params.values or []) == 1:
                     if all(c in self.BUTTON_CODES for c,v in params.values.items()):
                         return None
-        
-                # Is it a binary sensor?
-                if len(params.values or []) == 2:
-                    if all(c in self.BINARY_SENSOR_CODES and v in self.BINARY_SENSOR_VALUES for c,v in params.values.items()):
-                        return "DabPumpsBinarySensor"
-    
+            
             # Everything else will become a regular sensor
             return "DabPumpsSensor"
         
