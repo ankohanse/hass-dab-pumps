@@ -58,7 +58,7 @@ class DabPumpsEntityHelper:
 
         # Iterate all statuses to create sensor entities
         entities = []
-        valid_unique_ids: list[str] = []
+        valid_unique_ids: dict[str,tuple[Platform,str]] = {}
 
         for device in device_map.values():
             # skip devices that are not in this installation
@@ -85,16 +85,16 @@ class DabPumpsEntityHelper:
                     entity = target_class(self._coordinator, key, device, params, status)
                     entities.append(entity)
                     
-                    valid_unique_ids.append(entity.unique_id)
+                    valid_unique_ids[entity.unique_id] = (target_platform, target_class.__name__)
 
                 except Exception as  ex:
                     _LOGGER.warning(f"Could not instantiate {target_class.__name__} entity class for {key}. Details: {ex}")
 
         # Remember valid unique_ids per platform so we can do an entity cleanup later
-        self._coordinator.set_valid_unique_ids(target_platform, valid_unique_ids)
+        self._coordinator.set_valid_unique_ids(valid_unique_ids)
 
         # Now add the entities to the entity_registry
-        _LOGGER.info(f"Add {len(entities)} {target_platform} entities for installation '{self._coordinator.install_name}'")
+        _LOGGER.info(f"Add {len(entities)} {target_class.__name__} entities for installation '{self._coordinator.install_name}'")
         if entities:
             async_add_entities(entities)
 

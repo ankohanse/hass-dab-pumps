@@ -171,7 +171,7 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
         self._fetch_order = DabPumpsFetchOrder.INIT
 
         # Keep track of entity and device ids during init so we can cleanup unused ids later
-        self._valid_unique_ids: dict[Platform, list[str]] = {} # platform -> entity unique_id
+        self._valid_unique_ids: dict[str, tuple[Platform,str]] = {} # entity unique_id -> (platform, entity class)
         self._valid_device_ids: dict[str, tuple[str,str]] = {} # serial -> HA device identifier
 
         # Auto reload when a new device is detected
@@ -339,12 +339,12 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
         return str           
 
 
-    def set_valid_unique_ids(self, platform: Platform, ids: list[str]):
+    def set_valid_unique_ids(self, ids: dict[str,tuple[Platform,str]]):
         """
         Set list of valid entity ids for this installation.
         Called from entity_base when all entities for a platform have been created.
         """
-        self._valid_unique_ids[platform] = ids
+        self._valid_unique_ids.update(ids)
 
 
     async def async_create_devices(self, config_entry: ConfigEntry):
@@ -404,9 +404,9 @@ class DabPumpsCoordinator(DataUpdateCoordinator[tuple[dict[str,DabPumpsDevice],d
         for entity in registered_entities:
             # Retrieve all valid ids matching the platform of this registered entity.
             # Note that platform and domain are mixed up in entity_registry
-            valid_unique_ids = self._valid_unique_ids.get(entity.domain, [])
+            (platform,_) = self._valid_unique_ids.get(entity.unique_id, (None,None))
 
-            if entity.unique_id not in valid_unique_ids:
+            if entity.domain != platform:
                 _LOGGER.info(f"Remove obsolete entity {entity.entity_id} ({entity.unique_id}) from installation '{self._install_name}'")
                 er.async_remove(entity.entity_id)
 
